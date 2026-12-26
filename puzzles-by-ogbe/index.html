@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="eegun">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Puzzles by Ogbe</title>
+  <meta name="description" content="Puzzles by Ogbe — turn any photo or artwork into a playable jigsaw puzzle, then export a print-ready file for real life. Created by Ogbe." />
+  <meta name="theme-color" content="#0b0908" />
+  <meta property="og:title" content="Puzzles by Ogbe" />
+  <meta property="og:description" content="Turn any photo or art into a jigsaw puzzle. Created by Ogbe." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0908'/%3E%3Cpath d='M14 14h16c0-6 10-6 10 0h10v12c6 0 6 10 0 10v14H36c0-6-10-6-10 0H14V36c6 0 6-10 0-10z' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-texture" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 8h20c0-7 12-7 12 0h16v16c7 0 7 12 0 12v20H40c0-7-12-7-12 0H8V40c7 0 7-12 0-12z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Puzzles <span>by Ogbe</span></h1>
+        <p class="credit">Created by Ogbe</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="theme-switch" role="radiogroup" aria-label="Theme">
+        <button type="button" class="theme-btn" data-theme-choice="eegun" role="radio" aria-checked="true" title="Eegun by Ogbe — ancestral masquerade">
+          <span class="swatch swatch-eegun" aria-hidden="true"></span><span class="theme-name">Eegun <small>by Ogbe</small></span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-choice="emi" role="radio" aria-checked="false" title="Emi by Ogbe — spirit, breath, acid lime">
+          <span class="swatch swatch-emi" aria-hidden="true"></span><span class="theme-name">Emi <small>by Ogbe</small></span>
+        </button>
+      </div>
+      <button type="button" id="muteBtn" class="icon-btn" aria-pressed="false" title="Mute sounds" aria-label="Mute sounds">♪</button>
+      <button type="button" id="exportBtn" class="btn btn-primary export-cta">Export for IRL</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" aria-label="Puzzle setup">
+      <section class="card">
+        <h2 class="card-title"><span class="num">01</span> Your art</h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload a photo or artwork. Drag and drop or press Enter to browse.">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif" hidden />
+          <svg viewBox="0 0 48 48" class="dz-icon" aria-hidden="true"><path d="M24 32V10m0 0-8 8m8-8 8 8M8 32v6a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Drop a photo or artwork</strong>
+          <span>or click to browse · PNG, JPG, WebP, GIF</span>
+        </div>
+        <p class="label-sm">Or start with a gallery piece</p>
+        <div class="samples" id="samples" role="listbox" aria-label="Sample artworks"></div>
+        <p id="sourceInfo" class="hint" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span class="num">02</span> Puzzle size</h2>
+        <div class="dim-row">
+          <label class="field"><span>Width (px)</span><input type="number" id="outW" min="200" max="10000" step="1" value="2000" inputmode="numeric" /></label>
+          <button type="button" id="lockBtn" class="icon-btn lock-btn" aria-pressed="true" title="Aspect ratio locked" aria-label="Toggle aspect ratio lock">🔒</button>
+          <label class="field"><span>Height (px)</span><input type="number" id="outH" min="200" max="10000" step="1" value="2000" inputmode="numeric" /></label>
+        </div>
+        <div class="chips" id="sizePresets" role="group" aria-label="Size presets">
+          <button type="button" class="chip" data-w="2000" data-h="2000">2000 × 2000</button>
+          <button type="button" class="chip" data-w="3000" data-h="2000">3000 × 2000</button>
+          <button type="button" class="chip" data-w="4000" data-h="3000">4000 × 3000</button>
+          <button type="button" class="chip" data-w="4000" data-h="4000">4000 × 4000</button>
+          <button type="button" class="chip" id="matchImageBtn" title="Use the uploaded image's own pixel size">Match image</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Fit mode">
+          <button type="button" class="seg-btn active" data-fit="cover" role="radio" aria-checked="true">Crop to fill</button>
+          <button type="button" class="seg-btn" data-fit="contain" role="radio" aria-checked="false">Fit whole image</button>
+        </div>
+        <p class="hint" id="sizeHint">Print-ready export renders at exactly these pixels.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span class="num">03</span> Pieces</h2>
+        <div class="chips" id="piecePresets" role="group" aria-label="Piece count presets">
+          <button type="button" class="chip" data-pieces="16">16</button>
+          <button type="button" class="chip" data-pieces="25">25</button>
+          <button type="button" class="chip" data-pieces="36">36</button>
+          <button type="button" class="chip" data-pieces="64">64</button>
+          <button type="button" class="chip" data-pieces="100">100</button>
+          <button type="button" class="chip" data-pieces="144">144</button>
+          <button type="button" class="chip" data-pieces="250">250</button>
+          <button type="button" class="chip" data-pieces="500">500</button>
+        </div>
+        <label class="field custom-pieces"><span>Custom piece count</span><input type="number" id="customPieces" min="4" max="1000" step="1" placeholder="e.g. 222" inputmode="numeric" /></label>
+        <p class="grid-readout" id="gridReadout" aria-live="polite"></p>
+        <button type="button" id="makeBtn" class="btn btn-primary btn-block">Cut the puzzle</button>
+      </section>
+    </aside>
+
+    <section class="stage-wrap" aria-label="Puzzle board">
+      <div class="toolbar" role="toolbar" aria-label="Puzzle controls">
+        <button type="button" id="shuffleBtn" class="tool" title="Shuffle pieces">⤮ <span>Shuffle</span></button>
+        <button type="button" id="ghostBtn" class="tool" aria-pressed="false" title="Ghost image preview">◐ <span>Ghost</span></button>
+        <label class="tool slider-tool" title="Ghost opacity"><input type="range" id="ghostOpacity" min="5" max="90" value="35" aria-label="Ghost opacity" /></label>
+        <button type="button" id="edgesBtn" class="tool" aria-pressed="false" title="Show edge pieces only">▣ <span>Edges</span></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" id="zoomOutBtn" class="tool" title="Zoom out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomInBtn" class="tool" title="Zoom in" aria-label="Zoom in">+</button>
+        <button type="button" id="resetViewBtn" class="tool" title="Reset view">⟲ <span>Reset view</span></button>
+        <button type="button" id="solveBtn" class="tool subtle" title="Place every piece (for preview)">✦ <span>Solve</span></button>
+      </div>
+
+      <div class="stats" aria-live="off">
+        <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="timerVal">00:00</span></div>
+        <div class="stat"><span class="stat-label">Moves</span><span class="stat-value" id="movesVal">0</span></div>
+        <div class="stat progress-stat">
+          <span class="stat-label">Progress <b id="progressVal">0%</b></span>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="stat"><span class="stat-label">Grid</span><span class="stat-value" id="gridVal">—</span></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="board" aria-label="Jigsaw puzzle. Drag pieces with mouse or touch."></canvas>
+        <div class="stage-hint" id="stageHint">Drag pieces · drag empty space to pan · scroll or pinch to zoom</div>
+        <div class="win" id="winOverlay" hidden>
+          <div class="win-card">
+            <p class="eyebrow">Puzzle complete</p>
+            <h2 id="winTitle">The picture is whole again.</h2>
+            <p id="winStats"></p>
+            <div class="win-actions">
+              <button type="button" class="btn" id="winAgainBtn">Shuffle &amp; play again</button>
+              <button type="button" class="btn btn-primary" id="winExportBtn">Export for IRL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Created by Ogbe</span>
+    <span class="dot">·</span>
+    <a href="https://ord.net/collection/eegun_by_ogbe" target="_blank" rel="noopener">Eegun by Ogbe</a>
+    <span class="dot">·</span>
+    <a href="https://opensea.io/collection/emi-by-ogbe" target="_blank" rel="noopener">Emi by Ogbe</a>
+    <span class="dot">·</span>
+    <a href="https://ogbe.art" target="_blank" rel="noopener">ogbe.art</a>
+  </footer>
+
+  <!-- Export modal -->
+  <div class="modal-backdrop" id="exportModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <button type="button" class="modal-close" id="exportClose" aria-label="Close export dialog">×</button>
+      <p class="eyebrow">Print-ready · Real life</p>
+      <h2 id="exportTitle">Export for IRL</h2>
+      <p class="modal-lead">Get your puzzle made in real life. The export is rendered at your exact puzzle size, <b id="exportDims">2000 × 2000</b> px, with a <b id="exportGrid">—</b> cut.</p>
+
+      <div class="deliverables">
+        <div class="deliverable"><span class="d-num">1</span><div><strong>Full-resolution artwork PNG</strong><span>Your image cropped or fitted to the exact puzzle dimensions.</span></div></div>
+        <div class="deliverable"><span class="d-num">2</span><div><strong>Puzzle preview PNG with cut lines</strong><span>Full resolution, with precision jigsaw cut lines overlaid for manufacturers.</span></div></div>
+        <div class="deliverable"><span class="d-num">3</span><div><strong>Vector SVG die-cut template</strong><span>Exact piece count and dimensions, sized in millimetres at 300 DPI, for laser cutting and puzzle manufacturing.</span></div></div>
+      </div>
+
+      <div class="pay-grid" id="paySection">
+        <div class="pay-left">
+          <h3>Unlock with $5 of ETH</h3>
+          <p>Send <b>$5 USD worth of ETH</b> on Ethereum Mainnet to this wallet:</p>
+          <div class="wallet-box">
+            <code id="walletAddr">0x1cFf3DE104404e8533BaAdE4dCE6Fd7b87110B61</code>
+            <button type="button" class="btn btn-small" id="copyWalletBtn">Copy wallet address</button>
+          </div>
+          <div class="price-box" id="priceBox" aria-live="polite">
+            <div><span class="stat-label">ETH needed now</span><strong id="ethNeeded">…</strong></div>
+            <div><span class="stat-label">ETH / USD</span><strong id="ethPrice">…</strong></div>
+            <button type="button" class="btn btn-small" id="refreshPriceBtn" title="Refresh price">↻</button>
+          </div>
+          <p class="hint" id="priceNote"></p>
+        </div>
+        <div class="pay-right">
+          <canvas id="qrCanvas" width="220" height="220" aria-label="QR code for the payment wallet address"></canvas>
+          <span class="hint">Scan with your wallet app</span>
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <label class="field" for="txHash"><span>Ethereum transaction hash</span>
+          <input type="text" id="txHash" placeholder="0x…" spellcheck="false" autocomplete="off" inputmode="text" />
+        </label>
+        <button type="button" class="btn btn-primary" id="verifyBtn">Verify Payment</button>
+      </div>
+      <p class="hint">Tip: after sending, open the transaction in your wallet or on <a href="https://etherscan.io" target="_blank" rel="noopener">Etherscan</a> and copy its hash (it starts with 0x and is 66 characters). Checking by sending wallet alone can't prove which payment was yours, so verification uses the transaction hash. Send from a wallet on Ethereum Mainnet, not another network.</p>
+      <div class="status" id="payStatus" role="status" aria-live="polite">Not verified yet.</div>
+
+      <div class="downloads" id="downloads" hidden>
+        <h3>Your print-ready files</h3>
+        <div class="dl-row">
+          <button type="button" class="btn" id="dlArtBtn">Download artwork PNG</button>
+          <button type="button" class="btn" id="dlPuzzleBtn">Download puzzle PNG with cut lines</button>
+          <button type="button" class="btn" id="dlSvgBtn">Download SVG die-cut template</button>
+          <button type="button" class="btn btn-primary" id="dlAllBtn">Download all (.zip)</button>
+        </div>
+        <p class="hint" id="dlNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
