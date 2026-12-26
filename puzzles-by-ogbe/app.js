@@ -977,6 +977,7 @@
      ===================================================================== */
   function setSource(src, w, h, name, sampleId) {
     state.source = src; state.sourceW = w; state.sourceH = h; state.sourceName = name; state.sampleId = sampleId || null;
+    state.sourceCors = arguments.length > 5 ? arguments[5] !== false : true;
     $("sourceInfo").textContent = name + " · " + w + " × " + h + " px";
     Array.prototype.forEach.call($("samples").children, function (b) {
       b.setAttribute("aria-selected", b.dataset.sample === sampleId ? "true" : "false");
@@ -1467,7 +1468,16 @@
     return "puzzles-by-ogbe_" + d.W + "x" + d.H + "_" + (state.cols * state.rows) + "pcs";
   }
 
+  function sourceExportable() {
+    if (state.sourceCors === false) {
+      $("dlNote").textContent = "This artwork comes from a host that blocks cross-origin export, so the browser won't let the page save it as a high-resolution file. You can still play it, or upload the image file directly.";
+      return false;
+    }
+    return true;
+  }
+
   function guardExport() {
+    if (!sourceExportable()) return false;
     if (!unlocked) { setStatus("Please verify your $5 ETH payment to unlock the downloads.", "warn"); return false; }
     if (!state.source) { toast("Add artwork first."); return false; }
     return true;
@@ -1587,7 +1597,7 @@
     wireExport();
     readDims();
     resizeCanvas();
-    loadSample("eegun");
+    if (!window.OGBE_GALLERY) loadSample("eegun"); // nft-lookup.js loads the first real NFT otherwise
     if (window.ResizeObserver) {
       new ResizeObserver(function () { resizeCanvas(); }).observe(canvas.parentElement);
     }
@@ -1613,6 +1623,8 @@
       return { x: (s.x + pz.pw / 2) * view.scale + view.ox, y: (s.y + pz.ph / 2) * view.scale + view.oy };
     },
     loadSample: loadSample,
+    toast: toast,
+    useArtwork: function (img, w, h, name, key, cors) { setSource(img, w, h, name, key || null, cors !== false); },
     buildPuzzle: buildPuzzle
   };
 

@@ -49,9 +49,30 @@
           <strong>Drop a photo or artwork</strong>
           <span>or click to browse · PNG, JPG, WebP, GIF</span>
         </div>
-        <p class="label-sm">Or start with a gallery piece</p>
-        <div class="samples" id="samples" role="listbox" aria-label="Sample artworks"></div>
+        <p class="label-sm">Or start with a gallery piece · real Ogbe NFTs</p>
+        <div class="samples" id="samples" role="listbox" aria-label="Gallery NFTs from Eegun by Ogbe, Emi by Ogbe and Eye Floaters by Ogbe"></div>
         <p id="sourceInfo" class="hint" aria-live="polite"></p>
+
+        <div class="nft-lookup" id="nftLookup">
+          <p class="label-sm">Browse OpenSea &amp; ord.net</p>
+          <div class="seg platform-seg" role="radiogroup" aria-label="Platform">
+            <button type="button" class="seg-btn active" data-platform="opensea" role="radio" aria-checked="true">OpenSea</button>
+            <button type="button" class="seg-btn" data-platform="ordnet" role="radio" aria-checked="false">ord.net (Ordinals)</button>
+          </div>
+          <div class="chips quick-picks" role="group" aria-label="Ogbe collections">
+            <button type="button" class="chip" data-quick="eegun_by_ogbe">Eegun by Ogbe</button>
+            <button type="button" class="chip" data-quick="emi-by-ogbe">Emi by Ogbe</button>
+            <button type="button" class="chip" data-quick="eye-floaters-by-ogbe">Eye Floaters by Ogbe</button>
+          </div>
+          <div class="nft-search">
+            <input type="text" id="nftQuery" placeholder="Slug, OpenSea URL, or 0x contract…" spellcheck="false" autocomplete="off" aria-label="Collection, URL, contract or inscription" />
+            <button type="button" class="btn btn-small" id="nftSearchBtn">Look up</button>
+          </div>
+          <p id="nftStatus" class="hint nft-status" aria-live="polite">Pick one of Ogbe's collections, or look up your own.</p>
+          <div class="nft-results-head" id="nftResultsHead" hidden><span id="nftResultsTitle"></span></div>
+          <div class="nft-grid" id="nftGrid" aria-live="polite"></div>
+          <button type="button" class="btn btn-small btn-block" id="nftMoreBtn" hidden>Load more</button>
+        </div>
       </section>
 
       <section class="card">
@@ -204,6 +225,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="qr.js"></script>
+  <script src="gallery-data.js"></script>
   <script src="app.js"></script>
+  <script src="nft-lookup.js"></script>
 </body>
 </html>
