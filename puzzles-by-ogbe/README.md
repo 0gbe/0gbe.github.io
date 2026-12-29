@@ -21,7 +21,7 @@ A static web app: plain HTML, CSS and JavaScript. No build step, no server, no e
   - If an external image host refuses cross-origin access, the NFT can still be played, and the IRL export explains that the browser blocks exporting that image.
 - **Puzzle size** — width × height in pixels (default 2000 × 2000), presets 2000 × 2000, 3000 × 2000, 4000 × 3000, 4000 × 4000, "Match image", an aspect-ratio lock, and Crop to fill / Fit whole image modes.
 - **Piece count** — presets 16, 25, 36, 64, 100, 144, 250, 500 plus any custom count (4–1000). The app picks the grid (columns × rows) closest to that count that matches the puzzle's aspect ratio, and shows the exact resulting grid.
-- **Jigsaw engine** — real interlocking curved tabs and blanks generated from a deterministic seed, pointer and touch drag, snapping to correct neighbours (forming clusters that move together) and to the board frame, pinch/scroll zoom, pan.
+- **Jigsaw engine** — Every new puzzle starts as the complete original artwork with visible cut lines. **Break Apart & Play** (or **Shuffle**) scatters the pieces and starts the timer. real interlocking curved tabs and blanks generated from a deterministic seed, pointer and touch drag, snapping to correct neighbours (forming clusters that move together) and to the board frame, pinch/scroll zoom, pan.
 - **Controls** — Shuffle, Ghost preview with opacity slider, Edge pieces only, Zoom in/out, Reset view, Solve (preview), timer, move counter, progress bar, synthesized snap and completion sounds with mute.
 - **Themes** — *Eegun by Ogbe* (ancestral masquerade: ritual gold, obsidian, crimson, woven texture) and *Emi by Ogbe* (spirit and breath: acid lime, indigo, teal aura). The choice is remembered in the browser.
 

@@ -595,10 +595,21 @@
     };
     state.puzzle = puzzle;
     renderSprites(puzzle);
-    scatter(puzzle);
+    // Begin with the intact artwork on the board; pieces scatter only when play starts.
+    puzzle.preview = true;
+    puzzle.pieces.forEach(function (p) {
+      var s = solvedPos(puzzle, p);
+      p.x = s.x; p.y = s.y;
+    });
+    puzzle.cutPath = makeCutPath(puzzle);
+    drag = null;
+    canvas.classList.remove("dragging");
+    updatePlayUI(puzzle);
     resetView();
     updateStats();
     $("winOverlay").hidden = true;
+    $("edgesBtn").setAttribute("aria-pressed", "false");
+    $("ghostBtn").setAttribute("aria-pressed", "false");
     $("gridVal").textContent = cols + " × " + rows;
     $("stageHint").hidden = false;
   }
@@ -658,8 +669,70 @@
     pz.zorder = pz.pieces.map(function (p) { return p.id; });
     // shuffle zorder
     for (var i = pz.zorder.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = pz.zorder[i]; pz.zorder[i] = pz.zorder[j]; pz.zorder[j] = t; }
-    pz.moves = 0; pz.elapsed = 0; pz.running = false; pz.completed = false;
+    pz.moves = 0; pz.elapsed = 0; pz.running = true; pz.startedAt = Date.now(); pz.completed = false;
+    pz.preview = false;
+    pz.playId = (pz.playId || 0) + 1;
+    drag = null;
+    canvas.classList.remove("dragging");
     $("winOverlay").hidden = true;
+    updatePlayUI(pz);
+  }
+
+  function startPlay(pz) {
+    if (!pz) return;
+    Sound.unlock();
+    scatter(pz); resetView(); updateStats();
+  }
+
+  function makeCutPath(pz) {
+    var path = new Path2D();
+    function add(points) {
+      path.moveTo(points[0][0], points[0][1]);
+      for (var i = 1; i < points.length; i++) path.lineTo(points[i][0], points[i][1]);
+    }
+    var pw = pz.pw, ph = pz.ph;
+    path.rect(0, 0, pz.bw, pz.bh);
+    for (var c = 1; c < pz.cols; c++) {
+      for (var r = 0; r < pz.rows; r++) {
+        add(knobProfile(pz.edges.v[c][r]).map(function (p) { return [c * pw + p[1] * ph, r * ph + p[0] * ph]; }));
+      }
+    }
+    for (var rr = 1; rr < pz.rows; rr++) {
+      for (var cc = 0; cc < pz.cols; cc++) {
+        add(knobProfile(pz.edges.h[rr][cc]).map(function (p) { return [cc * pw + p[0] * pw, rr * ph + p[1] * pw]; }));
+      }
+    }
+    return path;
+  }
+
+  function drawAssembled(pz, tc) {
+    var first = pz.pieces[0];
+    var x = first.x, y = first.y;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.drawImage(pz.image, 0, 0, pz.bw, pz.bh);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    // Dark under-stroke plus a thin theme-colored line keeps cuts visible on dark and light art.
+    ctx.lineWidth = 2.6 / view.scale;
+    ctx.strokeStyle = state.theme === "emi" ? "rgba(5,6,10,0.72)" : "rgba(11,9,8,0.72)";
+    ctx.stroke(pz.cutPath);
+    ctx.lineWidth = 1.15 / view.scale;
+    ctx.strokeStyle = tc.accent;
+    ctx.globalAlpha = 0.88;
+    ctx.stroke(pz.cutPath);
+    ctx.restore();
+  }
+
+  function updatePlayUI(pz) {
+    $("playBar").hidden = !pz.preview;
+    if (pz.preview) {
+      $("stageHint").textContent = "Your art, cut into " + pz.pieces.length + " pieces. Press Break Apart & Play to start.";
+    } else if (pz.completed) {
+      $("stageHint").textContent = "Your assembled puzzle, cut into " + pz.pieces.length + " pieces.";
+    } else {
+      $("stageHint").textContent = "Drag pieces · drag empty space to pan · scroll or pinch to zoom";
+    }
   }
 
   function solvedPos(pz, p) { return { x: pz.boardX + p.col * pz.pw, y: pz.boardY + p.row * pz.ph }; }
@@ -732,19 +805,24 @@
   function totalJoins(pz) { return pz.rows * (pz.cols - 1) + pz.cols * (pz.rows - 1); }
 
   function checkComplete(pz) {
-    if (pz.completed) return;
+    if (pz.preview || pz.completed) return;
     var g = pz.pieces[0].group;
     var all = pz.pieces.every(function (p) { return p.group === g; });
     if (!all) return;
     if (correctJoins(pz) !== totalJoins(pz)) return;
     pz.completed = true;
+    pz.elapsed = currentElapsed(pz);
     pz.running = false;
     pz.edgesOnly = false;
     $("edgesBtn").setAttribute("aria-pressed", "false");
     Sound.complete();
     var secs = Math.floor(pz.elapsed / 1000);
     $("winStats").textContent = pz.cols * pz.rows + " pieces · " + fmtTime(secs) + " · " + pz.moves + " moves";
-    setTimeout(function () { $("winOverlay").hidden = false; }, 450);
+    updatePlayUI(pz);
+    var playId = pz.playId;
+    setTimeout(function () {
+      if (state.puzzle === pz && pz.completed && pz.playId === playId) $("winOverlay").hidden = false;
+    }, 450);
   }
 
   function fmtTime(secs) {
@@ -763,7 +841,7 @@
     $("timerVal").textContent = fmtTime(Math.floor(currentElapsed(pz) / 1000));
     $("movesVal").textContent = String(pz.moves);
     var total = totalJoins(pz);
-    var pct = pz.completed ? 100 : Math.round((correctJoins(pz) / Math.max(1, total)) * 100);
+    var pct = pz.preview ? 0 : pz.completed ? 100 : Math.round((correctJoins(pz) / Math.max(1, total)) * 100);
     $("progressVal").textContent = pct + "%";
     $("progressFill").style.width = pct + "%";
     $("progressBar").setAttribute("aria-valuenow", String(pct));
@@ -777,10 +855,18 @@
     if (!pz || !rect.width) { draw(); return; }
     var b = pz.scatterBounds || { left: pz.boardX, top: pz.boardY, right: pz.boardX + pz.bw, bottom: pz.boardY + pz.bh };
     var w = b.right - b.left, h = b.bottom - b.top;
-    var s = Math.min(rect.width / w, rect.height / h) * 0.96;
+    var viewH = rect.height;
+    if (!pz.scatterBounds) {
+      // Fit the assembled artwork to the stage, leaving room for its frame and the hint.
+      b = { left: pz.boardX, top: pz.boardY };
+      w = pz.bw; h = pz.bh;
+      viewH = Math.max(100, rect.height - 64);
+    }
+    var s = Math.min(rect.width / w, viewH / h) * (pz.scatterBounds ? 0.96 : 0.92);
     view.scale = s;
     view.ox = (rect.width - w * s) / 2 - b.left * s;
     view.oy = (rect.height - h * s) / 2 - b.top * s;
+    if (!pz.scatterBounds) view.oy = (rect.height - 48 - h * s) / 2 + 8 - b.top * s;
     draw();
   }
 
@@ -837,6 +923,11 @@
       ctx.beginPath(); ctx.moveTo(c[0] + c[2] * cl, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3] * cl); ctx.stroke();
     });
     ctx.restore();
+
+    if (pz.preview || pz.completed) {
+      drawAssembled(pz, tc);
+      return;
+    }
 
     // Pieces: placed first (bottom), then others in z-order
     var order = pz.zorder.slice().sort(function (a, b) {
@@ -900,7 +991,7 @@
       return;
     }
     var w = screenToWorld(sp.x, sp.y);
-    var p = hitPiece(w.x, w.y);
+    var p = pz.preview ? null : hitPiece(w.x, w.y);
     if (p && !pz.completed) {
       if (p.placed) {
         // Allow moving a placed cluster only if the puzzle isn't complete: detach from board lock
@@ -1153,10 +1244,8 @@
 
     $("makeBtn").addEventListener("click", function () { readDims(); buildPuzzle({ seed: String(Date.now()) }); toast("Puzzle cut: " + state.cols + " × " + state.rows); });
 
-    $("shuffleBtn").addEventListener("click", function () {
-      var pz = state.puzzle; if (!pz) return;
-      scatter(pz); resetView(); updateStats();
-    });
+    $("breakBtn").addEventListener("click", function () { startPlay(state.puzzle); });
+    $("shuffleBtn").addEventListener("click", function () { startPlay(state.puzzle); });
     $("ghostBtn").addEventListener("click", function () {
       var pz = state.puzzle; if (!pz) return;
       pz.ghost = !pz.ghost;
@@ -1183,13 +1272,16 @@
       pz.pieces.forEach(function (p) { var s = solvedPos(pz, p); p.x = s.x; p.y = s.y; p.group = -1; p.placed = true; });
       pz.edgesOnly = false;
       $("edgesBtn").setAttribute("aria-pressed", "false");
+      pz.elapsed = currentElapsed(pz);
+      pz.preview = false;
+      pz.scatterBounds = null;
       pz.completed = true; pz.running = false;
-      updateStats(); draw();
+      drag = null;
+      canvas.classList.remove("dragging");
+      updatePlayUI(pz);
+      updateStats(); resetView();
     });
-    $("winAgainBtn").addEventListener("click", function () {
-      var pz = state.puzzle; if (!pz) return;
-      scatter(pz); resetView(); updateStats();
-    });
+    $("winAgainBtn").addEventListener("click", function () { startPlay(state.puzzle); });
 
     var mute = $("muteBtn");
     function renderMute() {
@@ -1531,6 +1623,7 @@
 
   function wireExport() {
     $("exportBtn").addEventListener("click", openExport);
+    $("winViewBtn").addEventListener("click", function () { $("winOverlay").hidden = true; });
     $("winExportBtn").addEventListener("click", openExport);
     $("exportClose").addEventListener("click", closeExport);
     $("exportModal").addEventListener("click", function (e) { if (e.target === this) closeExport(); });

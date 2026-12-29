@@ -137,15 +137,20 @@
         <div class="stat"><span class="stat-label">Grid</span><span class="stat-value" id="gridVal">—</span></div>
       </div>
 
+      <div class="play-bar" id="playBar">
+        <button type="button" id="breakBtn" class="btn btn-primary">Break Apart &amp; Play</button>
+      </div>
+
       <div class="stage" id="stage">
         <canvas id="board" aria-label="Jigsaw puzzle. Drag pieces with mouse or touch."></canvas>
-        <div class="stage-hint" id="stageHint">Drag pieces · drag empty space to pan · scroll or pinch to zoom</div>
+        <div class="stage-hint" id="stageHint">Press Break Apart &amp; Play to start.</div>
         <div class="win" id="winOverlay" hidden>
           <div class="win-card">
             <p class="eyebrow">Puzzle complete</p>
             <h2 id="winTitle">The picture is whole again.</h2>
             <p id="winStats"></p>
             <div class="win-actions">
+              <button type="button" class="btn" id="winViewBtn">View artwork</button>
               <button type="button" class="btn" id="winAgainBtn">Shuffle &amp; play again</button>
               <button type="button" class="btn btn-primary" id="winExportBtn">Export for IRL</button>
             </div>

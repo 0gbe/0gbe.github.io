@@ -446,3 +446,11 @@ html[data-theme="emi"] .stage {
 .nft-link { font-size: 10px; text-align: center; color: var(--muted); text-decoration: none; }
 .nft-link:hover { color: var(--accent); }
 #nftMoreBtn { margin-top: 8px; }
+
+/* ---------- Assembled puzzle before play ---------- */
+.play-bar { display: flex; }
+.play-bar .btn { width: 100%; padding: 12px 18px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+.stage-hint { white-space: normal; width: max-content; text-align: center; line-height: 1.35; background: rgba(0,0,0,0.65); color: var(--text); }
+@media (max-width: 640px) {
+  .stage-hint { display: block; font-size: 11px; border-radius: 12px; }
+}
